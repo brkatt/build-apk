@@ -31,7 +31,6 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.lifecycle.HiltViewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -106,10 +105,8 @@ class ReaderActivity :
     @Inject
     lateinit var scrollTimerFactory: ScrollTimer.Factory
 
-    // Use HiltViewModelFactory to provide TranslationViewModel with @Inject constructor
-    private val translationViewModel: TranslationViewModel by viewModels {
-        dagger.hilt.android.lifecycle.HiltViewModelFactory(this)
-    }
+    // Access TranslationViewModel via viewModels() - @HiltViewModel works with @AndroidEntryPoint Activity
+    private val translationViewModel: TranslationViewModel by viewModels()
 
     @Inject
     lateinit var screenOrientationHelper: ScreenOrientationHelper
