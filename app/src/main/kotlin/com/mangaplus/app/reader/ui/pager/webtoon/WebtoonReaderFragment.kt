@@ -1,5 +1,7 @@
 package com.mangaplus.app.reader.ui.pager.webtoon
 
+import androidx.fragment.app.activityViewModels
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -46,8 +48,8 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	@Inject
 	lateinit var translationService: TranslationService
 
-	@Inject
-	lateinit var translationViewModel: TranslationViewModel
+	/** Activity-scoped: shares one translation state with the menu and the pager. */
+	private val translationViewModel: TranslationViewModel by activityViewModels()
 
 	private val scrollInterpolator = DecelerateInterpolator()
 
