@@ -159,11 +159,12 @@ class TranslationService @Inject constructor(
 	}
 }
 
-private fun JSONObject.toMap(): Map<String, Any> = mapOf(
-	"engine" to optString("engine"),
-	"provider" to optString("provider"),
-	"ocr" to optJSONArray("ocr")?.let { (0 until it.length()).map { it.getString(it) } } ?: emptyList(),
-)
+private fun JSONObject.toMap(): Map<String, Any> = buildMap {
+	put("engine", optString("engine"))
+	put("provider", optString("provider"))
+	val ocr = optJSONArray("ocr")
+	put("ocr", if (ocr != null) (0 until ocr.length()).map { ocr.optString(it) } else emptyList<String>())
+}
 
 // Qualifier annotations
 @Qualifier

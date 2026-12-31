@@ -1,14 +1,16 @@
 package com.mangaplus.app.reader.ui
 
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.mangaplus.app.R
+import com.mangaplus.app.core.prefs.AppSettings
 import com.mangaplus.app.databinding.DialogLanguagePickerBinding
+import com.mangaplus.app.databinding.ItemLanguagePickerBinding
 
 class LanguagePickerDialog : DialogFragment() {
 
@@ -17,40 +19,11 @@ class LanguagePickerDialog : DialogFragment() {
 		const val RESULT_LANGUAGE = "selected_language"
 		const val REQUEST_KEY = "language_picker_result"
 
-		fun newInstance(isSource: Boolean): LanguagePickerDialog {
-			return LanguagePickerDialog().apply {
-				arguments = Bundle().apply { putBoolean(ARG_IS_SOURCE, isSource) }
-			}
+		fun newInstance(isSource: Boolean): LanguagePickerDialog = LanguagePickerDialog().apply {
+			arguments = Bundle().apply { putBoolean(ARG_IS_SOURCE, isSource) }
 		}
-	}
 
-	private var _binding: DialogLanguagePickerBinding? = null
-	private val binding get() = _binding!!
-	private var isSource = true
-	private var currentLanguage = ""
-
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-		isSource = arguments?.getBoolean(ARG_IS_SOURCE) ?: true
-		// Get current language from settings
-		val settings = com.mangaplus.app.core.prefs.AppSettings(requireContext())
-		currentLanguage = if (isSource) settings.translationSourceLang else settings.translationTargetLang
-	}
-
-	override fun onCreateView(
-		inflater: LayoutInflater,
-		container: ViewGroup?,
-		savedInstanceState: Bundle?,
-	): View? {
-		_binding = DialogLanguagePickerBinding.inflate(inflater, container, false)
-		return binding.root
-	}
-
-	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-		super.onViewCreated(view, savedInstanceState)
-
-		// Common language codes
-		val languages = listOf(
+		val LANGUAGES: List<Pair<String, String>> = listOf(
 			"auto" to "Auto Detect",
 			"en" to "English",
 			"ar" to "Arabic",
@@ -86,40 +59,85 @@ class LanguagePickerDialog : DialogFragment() {
 			"uk" to "Ukrainian",
 			"el" to "Greek",
 		)
+	}
 
-		val adapter = ArrayAdapter<String>(requireContext(), android.R.layout.select_dialog_singlechoice)
-		adapter.addAll(languages.map { "${it.first} - ${it.second}" })
+	private var _binding: DialogLanguagePickerBinding? = null
+	private val binding get() = _binding!!
+	private var isSource = true
+	private var currentLanguage = ""
 
-		binding.listLanguages.adapter = adapter
-		binding.listLanguages.choiceMode = ViewGroup.CHOICE_MODE_SINGLE
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+		isSource = arguments?.getBoolean(ARG_IS_SOURCE) ?: true
+		val settings = AppSettings(requireContext())
+		currentLanguage = if (isSource) settings.translationSourceLang else settings.translationTargetLang
+	}
 
-		// Find and select current language
-		val currentIndex = languages.indexOfFirst { it.first == currentLanguage }
-		if (currentIndex >= 0) {
-			binding.listLanguages.setItemChecked(currentIndex, true)
-			binding.listLanguages.smoothScrollToPosition(currentIndex)
-		}
+	override fun onCreateView(
+		inflater: LayoutInflater,
+		container: ViewGroup?,
+		savedInstanceState: Bundle?,
+	): View {
+		_binding = DialogLanguagePickerBinding.inflate(inflater, container, false)
+		return binding.root
+	}
 
-		binding.listLanguages.setOnItemClickListener { _, _, position, _ ->
-			val selectedLang = languages[position].first
+	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+		super.onViewCreated(view, savedInstanceState)
+
+		val adapter = LanguageAdapter(LANGUAGES, currentLanguage) { lang ->
 			dismiss()
 			parentFragmentManager.setFragmentResult(
 				REQUEST_KEY,
 				Bundle().apply {
 					putBoolean(ARG_IS_SOURCE, isSource)
-					putString(RESULT_LANGUAGE, selectedLang)
+					putString(RESULT_LANGUAGE, lang)
 				},
 			)
+		}
+		binding.listLanguages.layoutManager = LinearLayoutManager(requireContext())
+		binding.listLanguages.adapter = adapter
+
+		val currentIndex = LANGUAGES.indexOfFirst { it.first == currentLanguage }
+		if (currentIndex >= 0) {
+			binding.listLanguages.scrollToPosition(currentIndex)
 		}
 	}
 
 	override fun onDestroyView() {
 		super.onDestroyView()
+		binding.listLanguages.adapter = null
 		_binding = null
 	}
 
-	// For backward compatibility with DialogFragment
-	override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-		return super.onCreateDialog(savedInstanceState)
+	private class LanguageAdapter(
+		private val items: List<Pair<String, String>>,
+		private var selected: String,
+		private val onSelect: (String) -> Unit,
+	) : RecyclerView.Adapter<LanguageAdapter.VH>() {
+
+		class VH(val binding: ItemLanguagePickerBinding) : RecyclerView.ViewHolder(binding.root)
+
+		override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+			val binding = ItemLanguagePickerBinding.inflate(
+				LayoutInflater.from(parent.context),
+				parent,
+				false,
+			)
+			return VH(binding)
+		}
+
+		override fun onBindViewHolder(holder: VH, position: Int) {
+			val (code, name) = items[position]
+			holder.binding.root.text = "$code - $name"
+			holder.binding.root.isChecked = code == selected
+			holder.binding.root.setOnClickListener {
+				selected = code
+				notifyDataSetChanged()
+				onSelect(code)
+			}
+		}
+
+		override fun getItemCount(): Int = items.size
 	}
 }

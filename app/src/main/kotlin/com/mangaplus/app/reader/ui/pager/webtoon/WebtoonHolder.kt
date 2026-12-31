@@ -3,6 +3,8 @@ package com.mangaplus.app.reader.ui.pager.webtoon
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.view.View
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.mangaplus.app.core.exceptions.resolve.ExceptionResolver
