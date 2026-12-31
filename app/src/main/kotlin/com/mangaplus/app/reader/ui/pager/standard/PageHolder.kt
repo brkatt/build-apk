@@ -2,6 +2,7 @@ package com.mangaplus.app.reader.ui.pager.standard
 
 import android.annotation.SuppressLint
 import android.graphics.PointF
+import android.net.Uri
 import android.os.Build
 import android.view.Gravity
 import android.view.RoundedCorner
@@ -17,6 +18,8 @@ import androidx.core.view.isVisible
 import androidx.core.view.setMargins
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.mangaplus.app.R
 import com.mangaplus.app.core.exceptions.resolve.ExceptionResolver
@@ -29,8 +32,10 @@ import com.mangaplus.app.reader.domain.TranslationService
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.BasePageHolder
 import com.mangaplus.app.reader.ui.pager.ReaderPage
+import com.mangaplus.app.reader.ui.pager.vm.PageState
 import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.core.prefs.AppSettings
+import kotlinx.coroutines.launch
 
 open class PageHolder(
 	owner: LifecycleOwner,
@@ -53,42 +58,85 @@ open class PageHolder(
 	override val ssiv = binding.ssiv
 
 	private var isShowingTranslation = false
-	private var originalImageSource: com.davemorrissey.labs.subscaleview.ImageSource? = null
 
 	init {
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root, this)
-		setupTranslationListener()
+		applyLongPressSetting()
 	}
 
-	private fun setupTranslationListener() {
-		val settings = AppSettings(context)
-		if (settings.translationShowOriginalOnLongPress) {
+	override fun onCreate() {
+		super.onCreate()
+		observeTranslation()
+	}
+
+	private fun applyLongPressSetting() {
+		if (AppSettings(context).translationShowOriginalOnLongPress) {
 			binding.ssiv.setOnLongClickListener {
 				toggleTranslation()
 				true
 			}
+		} else {
+			binding.ssiv.setOnLongClickListener(null)
 		}
 	}
 
-	private fun toggleTranslation() {
-		val page = boundData ?: return
-		val isTranslationActive = translationViewModel.isTranslationActive(page)
-		
-		if (isShowingTranslation) {
-			// Show original
-			originalImageSource?.let { source ->
-				binding.ssiv.setImage(source)
-				isShowingTranslation = false
-			}
-		} else if (isTranslationActive) {
-			// Show translated
-			val translatedUri = translationViewModel.getTranslatedUri(page)
-			translatedUri?.let { uri ->
-				originalImageSource = binding.ssiv.getState()?.source
-				binding.ssiv.setImage(com.davemorrissey.labs.subscaleview.ImageSource.uri(uri))
-				isShowingTranslation = true
+	private fun observeTranslation() {
+		lifecycleScope.launch {
+			translationViewModel.translationState.collect { state ->
+				val page = boundData ?: return@collect
+				if (state is TranslationViewModel.TranslationState.Success && state.pageId == page.id) {
+					showTranslated(state.uri)
+				}
 			}
 		}
+	}
+
+	private fun translatedUriForBoundPage(): Uri? {
+		val page = boundData ?: return null
+		return translationViewModel.getTranslatedUri(page)
+	}
+
+	private fun showTranslated(uri: Uri) {
+		isShowingTranslation = true
+		animatedView?.let {
+			it.isVisible = false
+			it.disposeImage()
+		}
+		bindingInfo.layoutError.isVisible = false
+		bindingInfo.layoutProgress.isGone = true
+		ssiv.isVisible = true
+		ssiv.setImage(ImageSource.uri(uri))
+	}
+
+	private fun showOriginal() {
+		val state = viewModel.state.value
+		val source = when (state) {
+			is PageState.Loaded -> state.source
+			is PageState.Shown -> state.source
+			else -> null
+		} ?: return
+		isShowingTranslation = false
+		ssiv.setImage(source)
+	}
+
+	private fun toggleTranslation() {
+		val uri = translatedUriForBoundPage() ?: return
+		if (isShowingTranslation) {
+			showOriginal()
+		} else {
+			showTranslated(uri)
+		}
+	}
+
+	override fun onStateChanged(state: PageState) {
+		if (state is PageState.Loaded) {
+			val uri = translatedUriForBoundPage()
+			if (uri != null && isShowingTranslation) {
+				showTranslated(uri)
+				return
+			}
+		}
+		super.onStateChanged(state)
 	}
 
 	override fun onApplyWindowInsets(
@@ -106,33 +154,24 @@ open class PageHolder(
 	override fun onConfigChanged(settings: ReaderSettings) {
 		super.onConfigChanged(settings)
 		binding.textViewNumber.isVisible = settings.isPagesNumbersEnabled
-		
-		// Update long press listener based on setting
-		if (settings.translationShowOriginalOnLongPress) {
-			binding.ssiv.setOnLongClickListener {
-				toggleTranslation()
-				true
-			}
-		} else {
-			binding.ssiv.setOnLongClickListener(null)
-		}
+		applyLongPressSetting()
 	}
 
 	@SuppressLint("SetTextI18n")
 	override fun onBind(data: ReaderPage) {
 		super.onBind(data)
 		binding.textViewNumber.text = (data.index + 1).toString()
-		
+
 		// Reset translation state when binding new page
 		isShowingTranslation = false
-		originalImageSource = null
-		
-		// Auto-translate if enabled
-		val settings = AppSettings(context)
-		if (settings.translationAutoTranslate && translationViewModel.isAutoTranslateEnabled()) {
-			if (!translationViewModel.isTranslationActive(data)) {
-				translationViewModel.translateCurrentPage(data)
-			}
+		applyLongPressSetting()
+
+		val translationSettings = AppSettings(context)
+		if (translationSettings.isTranslationEnabled &&
+			translationSettings.translationAutoTranslate &&
+			!translationViewModel.isTranslationActive(data)
+		) {
+			translationViewModel.translateCurrentPage(data)
 		}
 	}
 

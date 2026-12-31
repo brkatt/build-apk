@@ -1,6 +1,5 @@
 package com.mangaplus.app.reader.ui
 
-import android.app.Activity
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
@@ -9,14 +8,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.mangaplus.app.R
 import com.mangaplus.app.core.prefs.AppSettings
-import com.mangaplus.app.databinding.SheetTranslationConfigBinding
 import com.mangaplus.app.reader.ui.pager.ReaderPage
-import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.koitharu.kotatsu.parsers.util.ifZero
 
-@AndroidEntryPoint
 class ReaderMenuProvider(
 	private val activity: FragmentActivity,
 	private val viewModel: ReaderViewModel,
@@ -25,13 +19,15 @@ class ReaderMenuProvider(
 
 	override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
 		menuInflater.inflate(R.menu.opt_reader, menu)
-		updateTranslationMenuVisibility(menu)
+		val settings = AppSettings(activity)
+		menu.findItem(R.id.action_translation)?.isVisible = settings.isTranslationEnabled
+		menu.findItem(R.id.action_auto_translate)?.isChecked = settings.translationAutoTranslate
 	}
 
-	private fun updateTranslationMenuVisibility(menu: Menu) {
+	override fun onPrepareMenu(menu: Menu) {
 		val settings = AppSettings(activity)
-		val translationItem = menu.findItem(R.id.action_translation)
-		translationItem?.isVisible = settings.isTranslationEnabled
+		menu.findItem(R.id.action_translation)?.isVisible = settings.isTranslationEnabled
+		menu.findItem(R.id.action_auto_translate)?.isChecked = settings.translationAutoTranslate
 	}
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -47,16 +43,16 @@ class ReaderMenuProvider(
 			}
 
 			R.id.action_auto_translate -> {
-				menuItem.isChecked = !menuItem.isChecked
 				val settings = AppSettings(activity)
-				settings.translationAutoTranslate = menuItem.isChecked
+				settings.translationAutoTranslate = !settings.translationAutoTranslate
+				menuItem.isChecked = settings.translationAutoTranslate
 				true
 			}
 
 			R.id.action_show_original -> {
-				menuItem.isChecked = !menuItem.isChecked
 				val settings = AppSettings(activity)
-				settings.translationShowOriginalOnLongPress = menuItem.isChecked
+				settings.translationShowOriginalOnLongPress = !settings.translationShowOriginalOnLongPress
+				menuItem.isChecked = settings.translationShowOriginalOnLongPress
 				true
 			}
 
@@ -75,14 +71,22 @@ class ReaderMenuProvider(
 	}
 
 	private fun translateCurrentPage() {
-		val page = viewModel.getCurrentPage()?.let { ReaderPage(it) }
-		page?.let {
-			translationViewModel.translateCurrentPage(it)
+		val readerPage = viewModel.content.value.pages.firstOrNull {
+			val state = viewModel.getCurrentState() ?: return@firstOrNull false
+			it.chapterId == state.chapterId && it.index == state.page
+		}
+		if (readerPage != null) {
+			translationViewModel.translateCurrentPage(readerPage)
+		} else {
+			activity.lifecycleScope.launch {
+				android.widget.Toast.makeText(activity, R.string.translation_failed, android.widget.Toast.LENGTH_SHORT).show()
+			}
 		}
 	}
 
 	private fun clearCurrentTranslation() {
 		translationViewModel.clearTranslation()
+		activity.invalidateOptionsMenu()
 	}
 
 	private fun showTranslationSettings() {

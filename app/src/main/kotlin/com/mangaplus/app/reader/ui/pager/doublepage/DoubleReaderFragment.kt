@@ -18,7 +18,9 @@ import com.mangaplus.app.core.ui.list.lifecycle.RecyclerViewLifecycleDispatcher
 import com.mangaplus.app.core.util.ext.firstVisibleItemPosition
 import com.mangaplus.app.databinding.FragmentReaderDoubleBinding
 import com.mangaplus.app.reader.domain.PageLoader
+import com.mangaplus.app.reader.domain.TranslationService
 import com.mangaplus.app.reader.ui.ReaderState
+import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.reader.ui.pager.BaseReaderAdapter
 import com.mangaplus.app.reader.ui.pager.BaseReaderFragment
 import com.mangaplus.app.reader.ui.pager.ReaderPage
@@ -36,6 +38,12 @@ open class DoubleReaderFragment : BaseReaderFragment<FragmentReaderDoubleBinding
 
 	@Inject
 	lateinit var settings: AppSettings
+
+	@Inject
+	lateinit var translationService: TranslationService
+
+	@Inject
+	lateinit var translationViewModel: TranslationViewModel
 
 	private var recyclerLifecycleDispatcher: RecyclerViewLifecycleDispatcher? = null
 
@@ -124,6 +132,8 @@ open class DoubleReaderFragment : BaseReaderFragment<FragmentReaderDoubleBinding
 		readerSettingsProducer = viewModel.readerSettingsProducer,
 		networkState = networkState,
 		exceptionResolver = exceptionResolver,
+		translationService = translationService,
+		translationViewModel = translationViewModel,
 	)
 
 	override fun onZoomIn() {

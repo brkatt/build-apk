@@ -823,4 +823,27 @@
     <string name="suggestions_disabled_sources_summary">"اضهار الاقتراحات من كل مصادر المانقا  شامل المعطلين."</string>
     <string name="error_non_file_uri">لا يمكن استخدام المسار المحدد لأنه لا يشير إلى ملف أو دليل.</string>
     <string name="manga_override_hint">ستؤثر هذه التغييرات على كيفية عرض المانجا في التطبيق.</string>
+    <string name="translation_settings">إعدادات الترجمة</string>
+    <string name="translation_enable">تفعيل الترجمة</string>
+    <string name="translation_source_language">لغة المصدر</string>
+    <string name="translation_target_language">لغة الهدف</string>
+    <string name="translation_provider">مزوّد الترجمة</string>
+    <string name="translation_model">النموذج (اختياري)</string>
+    <string name="translation_cache_enabled">حفظ الترجمات مؤقتاً</string>
+    <string name="translation_show_original_long_press">إظهار الأصل عند الضغط المطوّل</string>
+    <string name="translation_server_url">عنوان الخادم</string>
+    <string name="translation_test_connection">اختبار الاتصال</string>
+    <string name="translation_testing">جارٍ الاختبار…</string>
+    <string name="translation_server_available">الخادم متاح</string>
+    <string name="translation_server_unavailable">الخادم غير متاح</string>
+    <string name="translation_select_language">اختر اللغة</string>
+    <string name="translation_menu">الترجمة</string>
+    <string name="translation_menu_translate_page">ترجمة هذه الصفحة</string>
+    <string name="translation_menu_auto_translate">ترجمة الصفحات تلقائياً</string>
+    <string name="translation_menu_show_original">إظهار الأصل</string>
+    <string name="translation_menu_clear">مسح الترجمة</string>
+    <string name="translation_menu_settings">إعدادات الترجمة</string>
+    <string name="translation_in_progress">جارٍ الترجمة…</string>
+    <string name="translation_failed">فشلت الترجمة</string>
+    <string name="translation_no_server">خادم الترجمة غير متاح</string>
 </resources>

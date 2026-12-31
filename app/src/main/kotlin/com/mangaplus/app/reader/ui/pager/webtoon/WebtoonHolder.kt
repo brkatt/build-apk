@@ -1,8 +1,10 @@
 package com.mangaplus.app.reader.ui.pager.webtoon
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.view.View
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.mangaplus.app.core.exceptions.resolve.ExceptionResolver
 import com.mangaplus.app.core.os.NetworkState
 import com.mangaplus.app.databinding.ItemPageWebtoonBinding
@@ -10,9 +12,12 @@ import com.mangaplus.app.reader.domain.PageLoader
 import com.mangaplus.app.reader.domain.TranslationService
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.BasePageHolder
+import com.mangaplus.app.reader.ui.pager.ReaderPage
+import com.mangaplus.app.reader.ui.pager.vm.PageState
 import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.core.prefs.AppSettings
 import com.davemorrissey.labs.subscaleview.ImageSource
+import kotlinx.coroutines.launch
 
 class WebtoonHolder(
 	owner: LifecycleOwner,
@@ -36,42 +41,80 @@ class WebtoonHolder(
 
 	private var scrollToRestore = 0
 	private var isShowingTranslation = false
-	private var originalImageSource: ImageSource? = null
 
 	init {
 		bindingInfo.progressBar.setVisibilityAfterHide(View.GONE)
-		setupTranslationListener()
+		applyLongPressSetting()
 	}
 
-	private fun setupTranslationListener() {
-		val settings = AppSettings(context)
-		if (settings.translationShowOriginalOnLongPress) {
+	override fun onCreate() {
+		super.onCreate()
+		observeTranslation()
+	}
+
+	private fun applyLongPressSetting() {
+		if (AppSettings(context).translationShowOriginalOnLongPress) {
 			binding.ssiv.setOnLongClickListener {
 				toggleTranslation()
 				true
 			}
+		} else {
+			binding.ssiv.setOnLongClickListener(null)
 		}
 	}
 
-	private fun toggleTranslation() {
-		val page = boundData ?: return
-		val isTranslationActive = translationViewModel.isTranslationActive(page)
-		
-		if (isShowingTranslation) {
-			// Show original
-			originalImageSource?.let { source ->
-				binding.ssiv.setImage(source)
-				isShowingTranslation = false
-			}
-		} else if (isTranslationActive) {
-			// Show translated
-			val translatedUri = translationViewModel.getTranslatedUri(page)
-			translatedUri?.let { uri ->
-				originalImageSource = binding.ssiv.getState()?.source
-				binding.ssiv.setImage(ImageSource.uri(uri))
-				isShowingTranslation = true
+	private fun observeTranslation() {
+		lifecycleScope.launch {
+			translationViewModel.translationState.collect { state ->
+				val page = boundData ?: return@collect
+				if (state is TranslationViewModel.TranslationState.Success && state.pageId == page.id) {
+					showTranslated(state.uri)
+				}
 			}
 		}
+	}
+
+	private fun translatedUriForBoundPage(): Uri? {
+		val page = boundData ?: return null
+		return translationViewModel.getTranslatedUri(page)
+	}
+
+	private fun showTranslated(uri: Uri) {
+		isShowingTranslation = true
+		bindingInfo.layoutError.isVisible = false
+		bindingInfo.layoutProgress.isGone = true
+		ssiv.setImage(ImageSource.uri(uri))
+	}
+
+	private fun showOriginal() {
+		val state = viewModel.state.value
+		val source = when (state) {
+			is PageState.Loaded -> state.source
+			is PageState.Shown -> state.source
+			else -> null
+		} ?: return
+		isShowingTranslation = false
+		ssiv.setImage(source)
+	}
+
+	private fun toggleTranslation() {
+		val uri = translatedUriForBoundPage() ?: return
+		if (isShowingTranslation) {
+			showOriginal()
+		} else {
+			showTranslated(uri)
+		}
+	}
+
+	override fun onStateChanged(state: PageState) {
+		if (state is PageState.Loaded) {
+			val uri = translatedUriForBoundPage()
+			if (uri != null && isShowingTranslation) {
+				showTranslated(uri)
+				return
+			}
+		}
+		super.onStateChanged(state)
 	}
 
 	override fun onReady() {
@@ -90,32 +133,23 @@ class WebtoonHolder(
 
 	override fun onConfigChanged(settings: ReaderSettings) {
 		super.onConfigChanged(settings)
-		
-		// Update long press listener based on setting
-		if (settings.translationShowOriginalOnLongPress) {
-			binding.ssiv.setOnLongClickListener {
-				toggleTranslation()
-				true
-			}
-		} else {
-			binding.ssiv.setOnLongClickListener(null)
-		}
+		applyLongPressSetting()
 	}
 
 	@SuppressLint("SetTextI18n")
 	override fun onBind(data: ReaderPage) {
 		super.onBind(data)
-		
+
 		// Reset translation state when binding new page
 		isShowingTranslation = false
-		originalImageSource = null
-		
-		// Auto-translate if enabled
-		val settings = AppSettings(context)
-		if (settings.translationAutoTranslate && translationViewModel.isAutoTranslateEnabled()) {
-			if (!translationViewModel.isTranslationActive(data)) {
-				translationViewModel.translateCurrentPage(data)
-			}
+		applyLongPressSetting()
+
+		val translationSettings = AppSettings(context)
+		if (translationSettings.isTranslationEnabled &&
+			translationSettings.translationAutoTranslate &&
+			!translationViewModel.isTranslationActive(data)
+		) {
+			translationViewModel.translateCurrentPage(data)
 		}
 	}
 

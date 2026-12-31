@@ -74,7 +74,6 @@ import com.mangaplus.app.reader.domain.DetectReaderModeUseCase
 import com.mangaplus.app.reader.domain.PageLoader
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.ReaderUiState
-import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.scrobbling.discord.ui.DiscordRpc
 import com.mangaplus.app.stats.domain.StatsCollector
 import com.mangaplus.app.tracker.domain.TrackingRepository
@@ -107,7 +106,6 @@ class ReaderViewModel @Inject constructor(
     deleteLocalMangaUseCase: DeleteLocalMangaUseCase,
     downloadScheduler: DownloadWorker.Scheduler,
     readerSettingsProducerFactory: ReaderSettings.Producer.Factory,
-    val translationViewModel: TranslationViewModel,
 ) : ChaptersPagesViewModel(
     settings = settings,
     interactor = interactor,

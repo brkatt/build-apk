@@ -12,6 +12,8 @@ import com.mangaplus.app.core.exceptions.resolve.ExceptionResolver
 import com.mangaplus.app.core.os.NetworkState
 import com.mangaplus.app.databinding.ItemPageBinding
 import com.mangaplus.app.reader.domain.PageLoader
+import com.mangaplus.app.reader.domain.TranslationService
+import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.ReaderPage
 import com.mangaplus.app.reader.ui.pager.standard.PageHolder
@@ -23,6 +25,8 @@ class DoublePageHolder(
 	readerSettingsProducer: ReaderSettings.Producer,
 	networkState: NetworkState,
 	exceptionResolver: ExceptionResolver,
+	translationService: TranslationService,
+	translationViewModel: TranslationViewModel,
 ) : PageHolder(
 	owner = owner,
 	binding = binding,
@@ -30,6 +34,8 @@ class DoublePageHolder(
 	readerSettingsProducer = readerSettingsProducer,
 	networkState = networkState,
 	exceptionResolver = exceptionResolver,
+	translationService = translationService,
+	translationViewModel = translationViewModel,
 ) {
 
 	private val isEven: Boolean

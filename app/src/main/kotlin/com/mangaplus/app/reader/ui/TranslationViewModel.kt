@@ -2,18 +2,20 @@ package com.mangaplus.app.reader.ui
 
 import android.content.Context
 import android.net.Uri
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asLiveData
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.mangaplus.app.reader.domain.TranslationService
+import kotlinx.coroutines.withContext
 import com.mangaplus.app.core.prefs.AppSettings
-import org.koitharu.kotatsu.parsers.model.MangaPage
+import com.mangaplus.app.reader.domain.PageLoader
+import com.mangaplus.app.reader.domain.TranslationCache
+import com.mangaplus.app.reader.domain.TranslationService
 import com.mangaplus.app.reader.ui.pager.ReaderPage
 import javax.inject.Inject
 
@@ -21,148 +23,89 @@ import javax.inject.Inject
 class TranslationViewModel @Inject constructor(
 	private val translationService: TranslationService,
 	private val settings: AppSettings,
-	private val context: Context,
+	private val pageLoader: PageLoader,
+	private val cache: TranslationCache,
+	@ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-	private val _translationState = MutableStateFlow<TranslationState>(TranslationState.Idle)
-	val translationState: LiveData<TranslationState> = _translationState.asLiveData()
-
-	private val _currentTranslatedUri = MutableLiveData<Uri?>()
-	val currentTranslatedUri: LiveData<Uri?> = _currentTranslatedUri
-
-	private var currentPage: ReaderPage? = null
-	private var isTranslating = false
-
 	sealed interface TranslationState {
-		data class Translating(val progress: Int) : TranslationState
-		data class Success(val uri: Uri, val meta: Map<String, Any>?) : TranslationState
-		data class Error(val message: String) : TranslationState
+		data class Translating(val pageId: Long) : TranslationState
+		data class Success(val pageId: Long, val uri: Uri) : TranslationState
+		data class Error(val pageId: Long, val message: String) : TranslationState
 		object Idle : TranslationState
-		object NotAvailable : TranslationState
 	}
 
+	private val _translationState = MutableStateFlow<TranslationState>(TranslationState.Idle)
+	val translationState: StateFlow<TranslationState> = _translationState.asStateFlow()
+
+	private val translatingPages = mutableSetOf<Long>()
+
 	/**
-	 * Translate the current page.
+	 * Translate the given page and remember the result so every reader mode
+	 * (pager, webtoon, double page, reversed) can show it.
 	 */
 	fun translateCurrentPage(page: ReaderPage) {
-		if (isTranslating) return
-		currentPage = page
-		isTranslating = true
-		_translationState.value = TranslationState.Translating(0)
-
-		val fromLang = getSourceLanguage()
-		val toLang = getTargetLanguage()
-		val provider = getProvider()
-		val model = getModel()
-		val cache = isCacheEnabled()
-
+		if (cache.contains(page.id) || synchronized(translatingPages) { !translatingPages.add(page.id) }) {
+			return
+		}
+		_translationState.value = TranslationState.Translating(page.id)
 		viewModelScope.launch(Dispatchers.IO) {
 			try {
+				val localUri = pageLoader.loadPage(page.toMangaPage(), false)
 				val translatedUri = translationService.translatePage(
 					context = context,
-					imageUri = page.url,
-					fromLang = fromLang,
-					toLang = toLang,
-					provider = provider,
-					model = model,
-					cache = cache,
+					imageUri = localUri,
+					fromLang = getSourceLanguage(),
+					toLang = getTargetLanguage(),
+					provider = getProvider(),
+					model = getModel(),
+					cache = isCacheEnabled(),
 				)
-				withContext(Dispatchers.Main) {
-					isTranslating = false
-					translatedUri?.let { uri ->
-						_currentTranslatedUri.value = uri
-						_translationState.value = TranslationState.Success(uri, null)
-					} ?: run {
-						_translationState.value = TranslationState.Error("Translation failed")
-					}
+				if (translatedUri != null) {
+					cache.put(page.id, translatedUri)
+					_translationState.value = TranslationState.Success(page.id, translatedUri)
+				} else {
+					_translationState.value = TranslationState.Error(page.id, "Translation failed")
 				}
 			} catch (e: Exception) {
-				withContext(Dispatchers.Main) {
-					isTranslating = false
-					_translationState.value = TranslationState.Error(e.message ?: "Translation error")
-				}
+				_translationState.value = TranslationState.Error(page.id, e.message ?: "Translation error")
+			} finally {
+				synchronized(translatingPages) { translatingPages.remove(page.id) }
 			}
 		}
 	}
 
 	/**
-	 * Clear the current translation.
+	 * Forget every cached translation result.
 	 */
 	fun clearTranslation() {
-		_currentTranslatedUri.value = null
+		cache.clear()
 		_translationState.value = TranslationState.Idle
-		currentPage = null
 	}
 
 	/**
-	 * Check if translation is active for the current page.
+	 * Check if a translation result exists for the given page.
 	 */
-	fun isTranslationActive(page: ReaderPage): Boolean {
-		return currentPage?.id == page.id && _currentTranslatedUri.value != null
-	}
+	fun isTranslationActive(page: ReaderPage): Boolean = cache.contains(page.id)
 
 	/**
-	 * Get the translated URI for the current page if available.
+	 * Get the translated URI for the given page if available.
 	 */
-	fun getTranslatedUri(page: ReaderPage): Uri? {
-		return if (isTranslationActive(page)) _currentTranslatedUri.value else null
-	}
+	fun getTranslatedUri(page: ReaderPage): Uri? = cache.get(page.id)
 
-	/**
-	 * Get source language from settings.
-	 */
-	private fun getSourceLanguage(): String {
-		return settings.translationSourceLang
-	}
+	fun isTranslating(page: ReaderPage): Boolean = synchronized(translatingPages) { page.id in translatingPages }
 
-	/**
-	 * Get target language from settings.
-	 */
-	private fun getTargetLanguage(): String {
-		return settings.translationTargetLang
-	}
+	private fun getSourceLanguage(): String = settings.translationSourceLang
 
-	/**
-	 * Get provider from settings.
-	 */
-	private fun getProvider(): String {
-		return settings.translationProvider
-	}
+	private fun getTargetLanguage(): String = settings.translationTargetLang
 
-	/**
-	 * Get model from settings.
-	 */
-	private fun getModel(): String? {
-		return settings.translationModel?.takeUnless { it.isBlank() }
-	}
+	private fun getProvider(): String = settings.translationProvider
 
-	/**
-	 * Check if cache is enabled.
-	 */
-	private fun isCacheEnabled(): Boolean {
-		return settings.translationCacheEnabled
-	}
+	private fun getModel(): String? = settings.translationModel?.takeUnless { it.isBlank() }
 
-	/**
-	 * Check if auto-translate is enabled.
-	 */
-	fun isAutoTranslateEnabled(): Boolean {
-		return settings.translationAutoTranslate
-	}
+	private fun isCacheEnabled(): Boolean = settings.translationCacheEnabled
 
-	/**
-	 * Check if server is available (non-blocking, updates state).
-	 */
-	fun checkServerAvailability() {
-		viewModelScope.launch(Dispatchers.IO) {
-			val available = translationService.isServerAvailable()
-			withContext(Dispatchers.Main) {
-				if (!available) {
-					_translationState.value = TranslationState.NotAvailable
-				}
-			}
-		}
-	}
+	fun isAutoTranslateEnabled(): Boolean = settings.translationAutoTranslate
 
 	/**
 	 * Check if server is available (blocking, returns result).

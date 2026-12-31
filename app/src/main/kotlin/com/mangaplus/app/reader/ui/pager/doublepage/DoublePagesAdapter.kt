@@ -7,6 +7,8 @@ import com.mangaplus.app.core.exceptions.resolve.ExceptionResolver
 import com.mangaplus.app.core.os.NetworkState
 import com.mangaplus.app.databinding.ItemPageBinding
 import com.mangaplus.app.reader.domain.PageLoader
+import com.mangaplus.app.reader.domain.TranslationService
+import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.BaseReaderAdapter
 
@@ -16,7 +18,16 @@ class DoublePagesAdapter(
 	readerSettingsProducer: ReaderSettings.Producer,
 	networkState: NetworkState,
 	exceptionResolver: ExceptionResolver,
-) : BaseReaderAdapter<DoublePageHolder>(loader, readerSettingsProducer, networkState, exceptionResolver) {
+	translationService: TranslationService,
+	translationViewModel: TranslationViewModel,
+) : BaseReaderAdapter<DoublePageHolder>(
+	loader,
+	readerSettingsProducer,
+	networkState,
+	exceptionResolver,
+	translationService,
+	translationViewModel,
+) {
 
 	override fun onBindViewHolder(holder: DoublePageHolder, position: Int) {
 		val item = getItem(position)
@@ -33,6 +44,8 @@ class DoublePagesAdapter(
 		readerSettingsProducer: ReaderSettings.Producer,
 		networkState: NetworkState,
 		exceptionResolver: ExceptionResolver,
+		translationService: TranslationService,
+		translationViewModel: TranslationViewModel,
 	) = DoublePageHolder(
 		owner = lifecycleOwner,
 		binding = ItemPageBinding.inflate(LayoutInflater.from(parent.context), parent, false),
@@ -40,5 +53,7 @@ class DoublePagesAdapter(
 		readerSettingsProducer = readerSettingsProducer,
 		networkState = networkState,
 		exceptionResolver = exceptionResolver,
+		translationService = translationService,
+		translationViewModel = translationViewModel,
 	)
 }

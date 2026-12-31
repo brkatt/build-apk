@@ -7,6 +7,8 @@ import com.mangaplus.app.core.exceptions.resolve.ExceptionResolver
 import com.mangaplus.app.core.os.NetworkState
 import com.mangaplus.app.databinding.ItemPageBinding
 import com.mangaplus.app.reader.domain.PageLoader
+import com.mangaplus.app.reader.domain.TranslationService
+import com.mangaplus.app.reader.ui.TranslationViewModel
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.BaseReaderAdapter
 
@@ -16,7 +18,16 @@ class ReversedPagesAdapter(
 	readerSettingsProducer: ReaderSettings.Producer,
 	networkState: NetworkState,
 	exceptionResolver: ExceptionResolver,
-) : BaseReaderAdapter<ReversedPageHolder>(loader, readerSettingsProducer, networkState, exceptionResolver) {
+	translationService: TranslationService,
+	translationViewModel: TranslationViewModel,
+) : BaseReaderAdapter<ReversedPageHolder>(
+	loader,
+	readerSettingsProducer,
+	networkState,
+	exceptionResolver,
+	translationService,
+	translationViewModel,
+) {
 
 	override fun onCreateViewHolder(
 		parent: ViewGroup,
@@ -24,6 +35,8 @@ class ReversedPagesAdapter(
 		readerSettingsProducer: ReaderSettings.Producer,
 		networkState: NetworkState,
 		exceptionResolver: ExceptionResolver,
+		translationService: TranslationService,
+		translationViewModel: TranslationViewModel,
 	) = ReversedPageHolder(
 		owner = lifecycleOwner,
 		binding = ItemPageBinding.inflate(LayoutInflater.from(parent.context), parent, false),
@@ -31,5 +44,7 @@ class ReversedPagesAdapter(
 		readerSettingsProducer = readerSettingsProducer,
 		networkState = networkState,
 		exceptionResolver = exceptionResolver,
+		translationService = translationService,
+		translationViewModel = translationViewModel,
 	)
 }

@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.fragment.app.DialogFragment
+import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
@@ -40,10 +40,19 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
 		settings = AppSettings(requireContext())
-		translationViewModel = hiltViewModel()
+		translationViewModel = (requireActivity() as ReaderActivity).translationViewModel
 
 		setupViews()
 		loadSettings()
+
+		parentFragmentManager.setFragmentResultListener(LanguagePickerDialog.REQUEST_KEY, viewLifecycleOwner) { _, result ->
+			val lang = result.getString(LanguagePickerDialog.RESULT_LANGUAGE) ?: return@setFragmentResultListener
+			if (result.getBoolean(LanguagePickerDialog.ARG_IS_SOURCE)) {
+				onSourceLanguageSelected(lang)
+			} else {
+				onTargetLanguageSelected(lang)
+			}
+		}
 	}
 
 	private fun setupViews() {
@@ -70,7 +79,7 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 
 		// Model (optional)
 		binding.inputModel.doOnTextChanged { text, _, _, _ ->
-			settings.translationModel = text.toString().takeUnless { it.isBlank() }
+			settings.translationModel = text?.toString()?.takeUnless { it.isBlank() }
 		}
 
 		// Cache switch
@@ -85,7 +94,7 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 
 		// Server URL
 		binding.inputServerUrl.doOnTextChanged { text, _, _, _ ->
-			settings.translationServerUrl = text.toString()
+			settings.translationServerUrl = text?.toString().orEmpty().ifBlank { com.mangaplus.app.reader.domain.TranslationService.DEFAULT_SERVER_URL }
 		}
 
 		// Test connection button
@@ -123,12 +132,15 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 	}
 
 	private fun showLanguagePicker(isSource: Boolean) {
-		LanguagePickerDialog.newInstance(isSource).show(parentFragmentManager, "LanguagePickerDialog")
+		val existing = parentFragmentManager.findFragmentByTag("LanguagePickerDialog")
+		if (existing == null) {
+			LanguagePickerDialog.newInstance(isSource).show(parentFragmentManager, "LanguagePickerDialog")
+		}
 	}
 
 	private fun showProviderPicker() {
-		val providers = listOf("offline", "google", "deepl", "libretranslate")
-		val dialog = android.app.AlertDialog.Builder(requireContext())
+		val providers = listOf("offline", "google", "deepl", "libretranslate", "openai")
+		val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
 			.setTitle(R.string.translation_provider)
 			.setItems(providers.toTypedArray()) { _, which ->
 				val provider = providers[which]
@@ -146,9 +158,9 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 		button.isEnabled = false
 		button.text = getString(R.string.translation_testing)
 
-		lifecycleScope.launch(Dispatchers.IO) {
+		viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
 			val available = translationViewModel.checkServerAvailabilityBlocking()
-			requireActivity().runOnUiThread {
+			viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
 				button.isEnabled = true
 				button.text = getString(R.string.translation_test_connection)
 				Toast.makeText(

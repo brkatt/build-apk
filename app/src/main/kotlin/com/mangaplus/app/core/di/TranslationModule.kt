@@ -1,6 +1,10 @@
 package com.mangaplus.app.core.di
 
 import android.content.Context
+import com.mangaplus.app.core.prefs.AppSettings
+import com.mangaplus.app.reader.domain.MangaForgeHttpClient
+import com.mangaplus.app.reader.domain.TranslationServerUrl
+import com.mangaplus.app.reader.domain.TranslationService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,9 +20,8 @@ object TranslationModule {
 	@Provides
 	@Singleton
 	@TranslationServerUrl
-	fun provideTranslationServerUrl(@ApplicationContext context: Context): String {
-		// This will be overridden by AppSettings at runtime, but we need a default for DI
-		return com.mangaplus.app.reader.domain.TranslationService.DEFAULT_SERVER_URL
+	fun provideTranslationServerUrl(): String {
+		return TranslationService.DEFAULT_SERVER_URL
 	}
 
 	@Provides
@@ -31,22 +34,4 @@ object TranslationModule {
 			.writeTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
 			.build()
 	}
-
-	@Provides
-	@Singleton
-	fun provideTranslationService(
-		@MangaForgeHttpClient client: OkHttpClient,
-		@TranslationServerUrl serverUrl: String,
-	): com.mangaplus.app.reader.domain.TranslationService {
-		return com.mangaplus.app.reader.domain.TranslationService(client, serverUrl)
-	}
 }
-
-// Qualifier annotations
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class MangaForgeHttpClient
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class TranslationServerUrl

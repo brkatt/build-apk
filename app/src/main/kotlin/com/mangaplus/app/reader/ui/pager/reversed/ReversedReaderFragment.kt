@@ -22,6 +22,8 @@ class ReversedReaderFragment : BasePagerReaderFragment() {
 		readerSettingsProducer = viewModel.readerSettingsProducer,
 		networkState = networkState,
 		exceptionResolver = exceptionResolver,
+		translationService = translationService,
+		translationViewModel = translationViewModel,
 	)
 
 	override fun onWheelScroll(axisValue: Float) {

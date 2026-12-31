@@ -38,6 +38,8 @@ import org.koitharu.kotatsu.parsers.util.mapNotNullToSet
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import com.mangaplus.app.reader.domain.ReaderColorFilter
+import com.mangaplus.app.reader.domain.TranslationService
+import com.mangaplus.app.reader.ui.TranslationViewModel
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet

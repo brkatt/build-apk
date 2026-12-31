@@ -1,6 +1,5 @@
 package com.mangaplus.app.reader.ui
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -16,6 +15,7 @@ class LanguagePickerDialog : DialogFragment() {
 	companion object {
 		const val ARG_IS_SOURCE = "is_source"
 		const val RESULT_LANGUAGE = "selected_language"
+		const val REQUEST_KEY = "language_picker_result"
 
 		fun newInstance(isSource: Boolean): LanguagePickerDialog {
 			return LanguagePickerDialog().apply {
@@ -103,15 +103,13 @@ class LanguagePickerDialog : DialogFragment() {
 		binding.listLanguages.setOnItemClickListener { _, _, position, _ ->
 			val selectedLang = languages[position].first
 			dismiss()
-			// Return result to target fragment
-			val targetFragment = parentFragment
-			if (targetFragment is TranslationConfigSheet) {
-				if (isSource) {
-					targetFragment.onSourceLanguageSelected(selectedLang)
-				} else {
-					targetFragment.onTargetLanguageSelected(selectedLang)
-				}
-			}
+			parentFragmentManager.setFragmentResult(
+				REQUEST_KEY,
+				Bundle().apply {
+					putBoolean(ARG_IS_SOURCE, isSource)
+					putString(RESULT_LANGUAGE, selectedLang)
+				},
+			)
 		}
 	}
 

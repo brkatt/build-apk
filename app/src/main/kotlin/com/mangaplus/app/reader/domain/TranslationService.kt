@@ -1,7 +1,9 @@
 package com.mangaplus.app.reader.domain
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.WorkerThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -12,14 +14,21 @@ import org.json.JSONObject
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
+import com.mangaplus.app.core.prefs.AppSettings
+import java.io.File
 import javax.inject.Inject
+import javax.inject.Qualifier
 import javax.inject.Singleton
 
 @Singleton
 class TranslationService @Inject constructor(
 	@MangaForgeHttpClient private val client: OkHttpClient,
-	@TranslationServerUrl private val serverUrl: String,
+	@TranslationServerUrl private val defaultServerUrl: String,
+	private val settings: AppSettings,
 ) {
+
+	private val serverUrl: String
+		get() = settings.translationServerUrl.ifBlank { defaultServerUrl }
 
 	companion object {
 		const val DEFAULT_SERVER_URL = "http://127.0.0.1:8199"
@@ -29,6 +38,7 @@ class TranslationService @Inject constructor(
 	 * Translate a page image using MangaForge server.
 	 * Returns the translated image URI (cached locally) or null on failure.
 	 */
+	@SuppressLint("NewApi")
 	@WorkerThread
 	suspend fun translatePage(
 		context: Context,
@@ -78,7 +88,8 @@ class TranslationService @Inject constructor(
 				val translatedBytes = android.util.Base64.decode(imageBase64, android.util.Base64.NO_WRAP)
 
 				// Save to cache
-				val cacheFile = java.io.File(context.cacheDir, "mangaforge_translated_${System.currentTimeMillis()}.webp")
+				val cacheDir = File(context.cacheDir, "translations").apply { mkdirs() }
+				val cacheFile = File(cacheDir, "page_${System.currentTimeMillis()}.webp")
 				cacheFile.writeBytes(translatedBytes)
 				Uri.fromFile(cacheFile)
 			}
