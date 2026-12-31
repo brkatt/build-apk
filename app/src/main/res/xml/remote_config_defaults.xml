@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+	<entry>
+		<key>latest_version_code</key>
+		<value>0</value>
+	</entry>
+	<entry>
+		<key>latest_version_name</key>
+		<value>1.0.0</value>
+	</entry>
+	<entry>
+		<key>minimum_supported_version</key>
+		<value>0</value>
+	</entry>
+	<entry>
+		<key>update_title</key>
+		<value>Update Available</value>
+	</entry>
+	<entry>
+		<key>update_message</key>
+		<value>A new update is available.</value>
+	</entry>
+	<entry>
+		<key>download_url</key>
+		<value>https://github.com</value>
+	</entry>
+	<entry>
+		<key>force_update</key>
+		<value>false</value>
+	</entry>
+	<entry>
+		<key>maintenance_mode</key>
+		<value>false</value>
+	</entry>
+	<entry>
+		<key>maintenance_title</key>
+		<value>Maintenance</value>
+	</entry>
+	<entry>
+		<key>maintenance_message</key>
+		<value>Server maintenance in progress.</value>
+	</entry>
+	<entry>
+		<key>maintenance_enabled_at</key>
+		<value>0</value>
+	</entry>
+</defaultsMap>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Royal Purple Luxury Palette (Light Mode)
+-->
+<resources>
+	<color name="kotatsu_primary">#7C4DFF</color>
+	<color name="kotatsu_primaryContainer">#F0E8FF</color>
+	<color name="kotatsu_onPrimary">#FFFFFF</color>
+	<color name="kotatsu_onPrimaryContainer">#21005D</color>
+	<color name="kotatsu_inversePrimary">#D0BCFF</color>
+	<color name="kotatsu_secondary">#625B71</color>
+	<color name="kotatsu_secondaryContainer">#E8DEF8</color>
+	<color name="kotatsu_onSecondary">#FFFFFF</color>
+	<color name="kotatsu_onSecondaryContainer">#1D192B</color>
+	<color name="kotatsu_tertiary">#7D5260</color>
+	<color name="kotatsu_tertiaryContainer">#FFD8E4</color>
+	<color name="kotatsu_onTertiary">#FFFFFF</color>
+	<color name="kotatsu_onTertiaryContainer">#31111D</color>
+	<color name="kotatsu_surface">#FDF8FF</color>
+	<color name="kotatsu_surfaceDim">#DDD8E0</color>
+	<color name="kotatsu_surfaceBright">#FDF8FF</color>
+	<color name="kotatsu_surfaceContainerLowest">#FFFFFF</color>
+	<color name="kotatsu_surfaceContainerLow">#F7F2FA</color>
+	<color name="kotatsu_surfaceContainer">#F3EDF7</color>
+	<color name="kotatsu_surfaceContainerHigh">#ECE6F0</color>
+	<color name="kotatsu_surfaceContainerHighest">#E6E0E9</color>
+	<color name="kotatsu_surfaceVariant">#E7E0EC</color>
+	<color name="kotatsu_onSurface">#1C1B1F</color>
+	<color name="kotatsu_onSurfaceVariant">#49454F</color>
+	<color name="kotatsu_inverseSurface">#313033</color>
+	<color name="kotatsu_inverseOnSurface">#F4EFF4</color>
+	<color name="kotatsu_background">#FDF8FF</color>
+	<color name="kotatsu_outline">#79747E</color>
+</resources>

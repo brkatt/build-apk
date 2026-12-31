@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<color name="manga_plus_primary">#7C4DFF</color>
+	<color name="manga_plus_onPrimary">#FFFFFF</color>
+	<color name="manga_plus_primaryContainer">#F0E8FF</color>
+	<color name="manga_plus_onPrimaryContainer">#21005D</color>
+	<color name="manga_plus_secondary">#625B71</color>
+	<color name="manga_plus_onSecondary">#FFFFFF</color>
+	<color name="manga_plus_secondaryContainer">#E8DEF8</color>
+	<color name="manga_plus_onSecondaryContainer">#1D192B</color>
+	<color name="manga_plus_tertiary">#7D5260</color>
+	<color name="manga_plus_onTertiary">#FFFFFF</color>
+	<color name="manga_plus_tertiaryContainer">#FFD8E4</color>
+	<color name="manga_plus_onTertiaryContainer">#31111D</color>
+</resources>

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "837457020027",
+    "project_id": "mangaplus-ff6d7",
+    "storage_bucket": "mangaplus-ff6d7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:837457020027:android:c0c4a364c470ad10a00ede",
+        "android_client_info": {
+          "package_name": "com.mangaplus.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuiUqklSyYJlPtDDYJP42k6rf4R1O0cWE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:837457020027:android:5d4d0e7f6c8b9f7a1a2b3c",
+        "android_client_info": {
+          "package_name": "com.mangaplus.app.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuiUqklSyYJlPtDDYJP42k6rf4R1O0cWE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

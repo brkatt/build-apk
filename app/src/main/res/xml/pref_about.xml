@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:title="@string/about">
+
+	<PreferenceCategory android:title="@string/about_brand_title">
+		<Preference
+			android:key="about_brand_copyright"
+			android:persistent="false"
+			android:selectable="false"
+			android:summary="@string/about_brand_copyright" />
+
+		<Preference
+			android:key="about_telegram_channel"
+			android:persistent="false"
+			android:title="@string/about_telegram_channel" />
+
+		<Preference
+			android:key="about_follow_updates"
+			android:persistent="false"
+			android:title="@string/about_follow_updates" />
+	</PreferenceCategory>
+
+</PreferenceScreen>
