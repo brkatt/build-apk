@@ -11,9 +11,8 @@ import com.mangaplus.app.reader.domain.TranslationService
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.BaseReaderAdapter
 import com.mangaplus.app.reader.ui.TranslationViewModel
-import javax.inject.Inject
 
-class WebtoonAdapter @Inject constructor(
+class WebtoonAdapter(
 	private val lifecycleOwner: LifecycleOwner,
 	loader: PageLoader,
 	readerSettingsProducer: ReaderSettings.Producer,

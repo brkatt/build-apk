@@ -11,9 +11,8 @@ import com.mangaplus.app.reader.domain.TranslationService
 import com.mangaplus.app.reader.ui.config.ReaderSettings
 import com.mangaplus.app.reader.ui.pager.BaseReaderAdapter
 import com.mangaplus.app.reader.ui.TranslationViewModel
-import javax.inject.Inject
 
-class PagesAdapter @Inject constructor(
+class PagesAdapter(
 	private val lifecycleOwner: LifecycleOwner,
 	loader: PageLoader,
 	readerSettingsProducer: ReaderSettings.Producer,
