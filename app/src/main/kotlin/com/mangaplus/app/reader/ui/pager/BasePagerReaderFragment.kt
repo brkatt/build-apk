@@ -1,5 +1,7 @@
 package com.mangaplus.app.reader.ui.pager
 
+import androidx.fragment.app.activityViewModels
+
 import android.os.Build
 import android.os.Bundle
 import android.view.InputDevice
@@ -52,8 +54,11 @@ abstract class BasePagerReaderFragment : BaseReaderFragment<FragmentReaderPagerB
 	@Inject
 	lateinit var translationService: TranslationService
 
-	@Inject
-	lateinit var translationViewModel: TranslationViewModel
+	/**
+	 * Activity-scoped so the pager, the menu and the settings sheet all share one
+	 * translation state. An @HiltViewModel must never be field-injected.
+	 */
+	private val translationViewModel: TranslationViewModel by activityViewModels()
 
 	private var pagerLifecycleDispatcher: PagerLifecycleDispatcher? = null
 

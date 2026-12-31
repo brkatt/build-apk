@@ -1,5 +1,7 @@
 package com.mangaplus.app.reader.ui.pager.doublepage
 
+import androidx.fragment.app.activityViewModels
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -42,8 +44,11 @@ open class DoubleReaderFragment : BaseReaderFragment<FragmentReaderDoubleBinding
 	@Inject
 	lateinit var translationService: TranslationService
 
-	@Inject
-	lateinit var translationViewModel: TranslationViewModel
+	/**
+	 * Activity-scoped so the pager, the menu and the settings sheet all share one
+	 * translation state. An @HiltViewModel must never be field-injected.
+	 */
+	private val translationViewModel: TranslationViewModel by activityViewModels()
 
 	private var recyclerLifecycleDispatcher: RecyclerViewLifecycleDispatcher? = null
 
