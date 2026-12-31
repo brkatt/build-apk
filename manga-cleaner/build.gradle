@@ -1,0 +1,52 @@
+// Gradle module: :manga-cleaner
+// Standalone manga cleaning & typesetting engine (pure Kotlin core + thin Android adapters).
+plugins {
+	alias(libs.plugins.android.library)
+	alias(libs.plugins.kotlin)
+}
+
+android {
+	namespace = 'com.mangaplus.cleaner'
+	compileSdk = 36
+
+	defaultConfig {
+		minSdk = 23
+		consumerProguardFiles 'consumer-rules.pro'
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	kotlinOptions {
+		jvmTarget = JavaVersion.VERSION_17.toString()
+		freeCompilerArgs += [
+			'-opt-in=kotlin.ExperimentalStdlibApi',
+			'-Xjvm-default=all',
+		]
+	}
+
+	buildFeatures {
+		buildConfig = false
+	}
+
+	sourceSets {
+		main.java.srcDirs += 'src/main/kotlin/'
+		test.java.srcDirs += 'src/test/kotlin/'
+	}
+
+	testOptions {
+		unitTests.returnDefaultValues = true
+	}
+
+	lint {
+		abortOnError false
+	}
+}
+
+dependencies {
+	implementation libs.kotlinx.coroutines.android
+
+	testImplementation libs.junit
+}

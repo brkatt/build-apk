@@ -1,37 +1,29 @@
 package com.mangaplus.app.core.di
 
-import android.content.Context
-import com.mangaplus.app.core.prefs.AppSettings
-import com.mangaplus.app.reader.domain.MangaForgeHttpClient
-import com.mangaplus.app.reader.domain.TranslationServerUrl
-import com.mangaplus.app.reader.domain.TranslationService
+import com.mangaplus.app.reader.translate.TranslationHttpClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object TranslationModule {
 
+	/**
+	 * Translation requests are small, but a local model or a slow API can take a while,
+	 * so the read timeout is generous compared to the default manga client.
+	 */
 	@Provides
 	@Singleton
-	@TranslationServerUrl
-	fun provideTranslationServerUrl(): String {
-		return TranslationService.DEFAULT_SERVER_URL
-	}
-
-	@Provides
-	@Singleton
-	@MangaForgeHttpClient
-	fun provideMangaForgeHttpClient(): OkHttpClient {
-		return OkHttpClient.Builder()
-			.connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
-			.readTimeout(120, java.util.concurrent.TimeUnit.SECONDS)
-			.writeTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-			.build()
-	}
+	@TranslationHttpClient
+	fun provideTranslationHttpClient(): OkHttpClient = OkHttpClient.Builder()
+		.connectTimeout(25, TimeUnit.SECONDS)
+		.readTimeout(180, TimeUnit.SECONDS)
+		.writeTimeout(60, TimeUnit.SECONDS)
+		.retryOnConnectionFailure(true)
+		.build()
 }

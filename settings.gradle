@@ -29,4 +29,6 @@ dependencyResolutionManagement {
 }
 
 include ':app'
+include ':manga-cleaner'
+include ':manga-cleaner-onnx'
 rootProject.name = "MangaPlus"

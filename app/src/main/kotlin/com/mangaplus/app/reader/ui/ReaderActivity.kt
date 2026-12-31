@@ -211,6 +211,15 @@ class ReaderActivity :
         }
         addMenuProvider(ReaderMenuProvider(this, viewModel, translationViewModel))
 
+        // Translation failures (missing API key, no text found, HTTP error…) are user visible
+        lifecycleScope.launch {
+            translationViewModel.messages.collect { message ->
+                Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
+                    .setAnchorView(viewBinding.toolbarDocked)
+                    .show()
+            }
+        }
+
         observeWindowLayout()
 
         // Apply initial double-mode considering foldable setting

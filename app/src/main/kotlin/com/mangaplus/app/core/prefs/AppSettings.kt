@@ -38,8 +38,9 @@ import org.koitharu.kotatsu.parsers.util.mapNotNullToSet
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import com.mangaplus.app.reader.domain.ReaderColorFilter
-import com.mangaplus.app.reader.domain.TranslationService
-import com.mangaplus.app.reader.ui.TranslationViewModel
+import com.mangaplus.app.reader.translate.OcrScript
+import com.mangaplus.app.reader.translate.TranslationConfig
+import com.mangaplus.app.reader.translate.TranslationProvider
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet
@@ -470,16 +471,44 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		set(value) = prefs.edit { putBoolean(KEY_TRANSLATION_ENABLED, value) }
 
 	var translationSourceLang: String
-		get() = prefs.getString(KEY_TRANSLATION_SOURCE_LANG, TranslationViewModel.DEFAULT_SOURCE_LANG) ?: TranslationViewModel.DEFAULT_SOURCE_LANG
+		get() = prefs.getString(KEY_TRANSLATION_SOURCE_LANG, TranslationConfig.DEFAULT_SOURCE_LANG)
+			?: TranslationConfig.DEFAULT_SOURCE_LANG
 		set(value) = prefs.edit { putString(KEY_TRANSLATION_SOURCE_LANG, value) }
 
 	var translationTargetLang: String
-		get() = prefs.getString(KEY_TRANSLATION_TARGET_LANG, TranslationViewModel.DEFAULT_TARGET_LANG) ?: TranslationViewModel.DEFAULT_TARGET_LANG
+		get() = prefs.getString(KEY_TRANSLATION_TARGET_LANG, TranslationConfig.DEFAULT_TARGET_LANG)
+			?: TranslationConfig.DEFAULT_TARGET_LANG
 		set(value) = prefs.edit { putString(KEY_TRANSLATION_TARGET_LANG, value) }
 
 	var translationProvider: String
-		get() = prefs.getString(KEY_TRANSLATION_PROVIDER, TranslationViewModel.DEFAULT_PROVIDER) ?: TranslationViewModel.DEFAULT_PROVIDER
+		get() = prefs.getString(KEY_TRANSLATION_PROVIDER, TranslationProvider.MLKIT.id)
+			?: TranslationProvider.MLKIT.id
 		set(value) = prefs.edit { putString(KEY_TRANSLATION_PROVIDER, value) }
+
+	/** Base url of the translation API, empty means "use the provider default". */
+	var translationApiBaseUrl: String
+		get() = prefs.getString(KEY_TRANSLATION_API_BASE_URL, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_TRANSLATION_API_BASE_URL, value.trim()) }
+
+	/** API key / token of the translation API. Stays on the device. */
+	var translationApiKey: String
+		get() = prefs.getString(KEY_TRANSLATION_API_KEY, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_TRANSLATION_API_KEY, value.trim()) }
+
+	/** Script of the on-device OCR stage (auto, latin, japanese). */
+	var translationOcrScript: String
+		get() = prefs.getString(KEY_TRANSLATION_OCR_SCRIPT, OcrScript.AUTO.id) ?: OcrScript.AUTO.id
+		set(value) = prefs.edit { putString(KEY_TRANSLATION_OCR_SCRIPT, value) }
+
+	/** Text size multiplier of the translated bubbles. */
+	var translationFontScale: Float
+		get() = prefs.getFloat(KEY_TRANSLATION_FONT_SCALE, 1f)
+		set(value) = prefs.edit { putFloat(KEY_TRANSLATION_FONT_SCALE, value) }
+
+	/** Opacity (0..255) of the plates drawn behind the translated text. */
+	var translationBubbleAlpha: Int
+		get() = prefs.getInt(KEY_TRANSLATION_BUBBLE_ALPHA, TranslationConfig.DEFAULT_BUBBLE_ALPHA)
+		set(value) = prefs.edit { putInt(KEY_TRANSLATION_BUBBLE_ALPHA, value.coerceIn(0, 255)) }
 
 	var translationModel: String?
 		get() = prefs.getString(KEY_TRANSLATION_MODEL, null)
@@ -499,9 +528,20 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_TRANSLATION_AUTO_TRANSLATE, false)
 		set(value) = prefs.edit { putBoolean(KEY_TRANSLATION_AUTO_TRANSLATE, value) }
 
-	var translationServerUrl: String
-		get() = prefs.getString(KEY_TRANSLATION_SERVER_URL, TranslationService.DEFAULT_SERVER_URL) ?: TranslationService.DEFAULT_SERVER_URL
-		set(value) = prefs.edit { putString(KEY_TRANSLATION_SERVER_URL, value) }
+	/** Removes the original lettering with real inpainting before drawing the translation. */
+	var translationCleaningEnabled: Boolean
+		get() = prefs.getBoolean(KEY_TRANSLATION_CLEANING, true)
+		set(value) = prefs.edit { putBoolean(KEY_TRANSLATION_CLEANING, value) }
+
+	/** Keeps ink colour, weight and line rhythm of the original lettering. */
+	var translationKeepSourceStyle: Boolean
+		get() = prefs.getBoolean(KEY_TRANSLATION_KEEP_STYLE, true)
+		set(value) = prefs.edit { putBoolean(KEY_TRANSLATION_KEEP_STYLE, value) }
+
+	/** Also re-letter sound effects; off by default so artwork stays untouched. */
+	var translationTranslateSfx: Boolean
+		get() = prefs.getBoolean(KEY_TRANSLATION_SFX, false)
+		set(value) = prefs.edit { putBoolean(KEY_TRANSLATION_SFX, value) }
 
 	val isReaderChapterToastEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_CHAPTER_TOAST, true)
@@ -924,7 +964,14 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_TRANSLATION_CACHE = "translation_cache"
 		const val KEY_TRANSLATION_SHOW_ORIGINAL_LONG_PRESS = "translation_show_original_long_press"
 		const val KEY_TRANSLATION_AUTO_TRANSLATE = "translation_auto_translate"
-		const val KEY_TRANSLATION_SERVER_URL = "translation_server_url"
+		const val KEY_TRANSLATION_API_BASE_URL = "translation_api_base_url"
+		const val KEY_TRANSLATION_API_KEY = "translation_api_key"
+		const val KEY_TRANSLATION_OCR_SCRIPT = "translation_ocr_script"
+		const val KEY_TRANSLATION_FONT_SCALE = "translation_font_scale"
+		const val KEY_TRANSLATION_BUBBLE_ALPHA = "translation_bubble_alpha"
+		const val KEY_TRANSLATION_CLEANING = "translation_cleaning"
+		const val KEY_TRANSLATION_KEEP_STYLE = "translation_keep_style"
+		const val KEY_TRANSLATION_SFX = "translation_sfx"
 		const val KEY_READER_CHAPTER_TOAST = "reader_chapter_toast"
 		const val KEY_READER_BACKGROUND = "reader_background"
 		const val KEY_READER_SCREEN_ON = "reader_screen_on"

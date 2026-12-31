@@ -211,6 +211,12 @@ dependencies {
 		exclude group: 'org.json', module: 'json'
 	}
 
+	// --- Manga cleaning & typesetting engine (Phase 2) ---
+	implementation project(':manga-cleaner')
+	// Optional neural inpainting (LaMa / AOT-GAN / MI-GAN via ONNX Runtime).
+	// Uncomment to enable ~35 MB of native libs for armeabi-v7a + arm64-v8a:
+	// implementation project(':manga-cleaner-onnx')
+
 	// --- Desugaring & Kotlin Core ---
 	coreLibraryDesugaring libs.desugar.jdk.libs
 	implementation libs.kotlin.stdlib
@@ -284,6 +290,12 @@ dependencies {
 	implementation libs.disk.lru.cache
 	implementation libs.haze
 	implementation libs.markwon
+
+	// --- Manga translation (on-device OCR + on-device translation) ---
+	implementation libs.mlkit.text.recognition
+	implementation libs.mlkit.text.recognition.japanese
+	implementation libs.mlkit.translate
+	implementation libs.mlkit.language.id
 	implementation libs.kizzyrpc
 
 	// --- Monitoring & Diagnostics ---

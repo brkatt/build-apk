@@ -1,165 +1,315 @@
 <?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        xmlns:tools="http://schemas.android.com/tools"
+    <com.mangaplus.app.core.ui.sheet.AdaptiveSheetHeaderBar
+        android:id="@+id/headerBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:background="?attr/colorSurface">
+        app:title="@string/translation_settings" />
 
-        <!-- Title -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/translation_settings"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:layout_marginBottom="16dp" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:scrollIndicators="top">
 
-        <!-- Enable Translation Switch -->
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchTranslationEnabled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/translation_enable"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Source Language -->
         <LinearLayout
+            android:id="@+id/layout_main"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/margin_normal">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_translation_enabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawablePadding="?android:listPreferredItemPaddingStart"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_enable"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant"
+                app:drawableStartCompat="@drawable/ic_translate" />
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_marginHorizontal="@dimen/margin_normal"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/translation_language_section"
+                android:textAppearance="?textAppearanceTitleSmall" />
+
+            <com.mangaplus.app.core.ui.widgets.ListItemTextView
+                android:id="@+id/button_source_lang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/ic_expand_more_22px"
                 android:text="@string/translation_source_language"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:gravity="center_vertical" />
+                app:drawableStartCompat="@drawable/ic_language" />
 
-            <Button
-                android:id="@+id/buttonSourceLang"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
+            <com.mangaplus.app.core.ui.widgets.ListItemTextView
+                android:id="@+id/button_target_lang"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="EN"
-                tools:text="EN" />
-        </LinearLayout>
-
-        <!-- Target Language -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:drawableEnd="@drawable/ic_expand_more_22px"
                 android:text="@string/translation_target_language"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:gravity="center_vertical" />
-
-            <Button
-                android:id="@+id/buttonTargetLang"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="AR"
-                tools:text="AR" />
-        </LinearLayout>
-
-        <!-- Provider -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+                app:drawableStartCompat="@drawable/ic_language" />
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/translation_provider"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:gravity="center_vertical" />
+                android:layout_marginHorizontal="@dimen/margin_normal"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/translation_engine_section"
+                android:textAppearance="?textAppearanceTitleSmall" />
 
-            <Button
-                android:id="@+id/buttonProvider"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
+            <com.mangaplus.app.core.ui.widgets.ListItemTextView
+                android:id="@+id/button_provider"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="offline"
-                tools:text="offline" />
+                android:drawableEnd="@drawable/ic_expand_more_22px"
+                android:text="@string/translation_provider"
+                app:drawableStartCompat="@drawable/ic_auto_translate" />
+
+            <com.mangaplus.app.core.ui.widgets.ListItemTextView
+                android:id="@+id/button_ocr_script"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/ic_expand_more_22px"
+                android:text="@string/translation_ocr_script"
+                app:drawableStartCompat="@drawable/ic_edit" />
+
+            <!-- AI API settings, visible only for network engines -->
+
+            <LinearLayout
+                android:id="@+id/layout_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_api_base_url"
+                    style="?textInputOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margin_normal"
+                    android:layout_marginTop="@dimen/margin_small"
+                    app:errorIconDrawable="@null"
+                    app:hintEnabled="false">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_api_base_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/translation_api_base_url"
+                        android:imeOptions="actionNext"
+                        android:inputType="textUri"
+                        android:maxLength="512"
+                        android:singleLine="true"
+                        android:textSize="16sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_api_key"
+                    style="?textInputOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margin_normal"
+                    android:layout_marginTop="@dimen/margin_small"
+                    app:endIconMode="password_toggle"
+                    app:errorIconDrawable="@null"
+                    app:hintEnabled="false">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_api_key"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/translation_api_key"
+                        android:imeOptions="actionNext"
+                        android:inputType="textPassword"
+                        android:maxLength="512"
+                        android:singleLine="true"
+                        android:textSize="16sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_api_model"
+                    style="?textInputOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margin_normal"
+                    android:layout_marginTop="@dimen/margin_small"
+                    app:errorIconDrawable="@null"
+                    app:hintEnabled="false">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_api_model"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/translation_api_model"
+                        android:imeOptions="actionDone"
+                        android:inputType="text"
+                        android:maxLength="128"
+                        android:singleLine="true"
+                        android:textSize="16sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/text_api_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margin_normal"
+                    android:layout_marginTop="@dimen/margin_small"
+                    android:text="@string/translation_api_privacy_note"
+                    android:textAppearance="?textAppearanceBodySmall" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_normal"
+                android:layout_marginTop="@dimen/margin_normal"
+                android:text="@string/translation_style_section"
+                android:textAppearance="?textAppearanceTitleSmall" />
+
+            <TextView
+                android:id="@+id/text_font_scale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_normal"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/translation_font_scale"
+                android:textAppearance="?textAppearanceBodyMedium" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_font_scale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_small"
+                android:stepSize="0.05"
+                android:valueFrom="0.6"
+                android:valueTo="1.6"
+                app:labelBehavior="gone"
+                tools:value="1.0" />
+
+            <TextView
+                android:id="@+id/text_bubble_alpha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_normal"
+                android:text="@string/translation_bubble_opacity"
+                android:textAppearance="?textAppearanceBodyMedium" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_bubble_alpha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_small"
+                android:stepSize="5"
+                android:valueFrom="0"
+                android:valueTo="255"
+                app:labelBehavior="gone"
+                tools:value="235" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_auto_translate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_menu_auto_translate"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_show_original"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_show_original_long_press"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_cleaning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_cleaning_enabled"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_keep_style"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_keep_style"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_translate_sfx"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_translate_sfx"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_cache"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+                android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:text="@string/translation_cache_enabled"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <com.mangaplus.app.core.ui.widgets.ListItemTextView
+                android:id="@+id/button_test_connection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/translation_test_connection"
+                app:drawableStartCompat="@drawable/ic_check" />
+
+            <com.mangaplus.app.core.ui.widgets.ListItemTextView
+                android:id="@+id/button_clear_cache"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/translation_clear_cache"
+                app:drawableStartCompat="@drawable/ic_clear" />
+
         </LinearLayout>
 
-        <!-- Model (optional) -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutModel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:hint="@string/translation_model"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:visibility="gone">
+    </androidx.core.widget.NestedScrollView>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputModel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Cache Switch -->
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchCache"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/translation_cache_enabled"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Show Original on Long Press -->
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switchShowOriginal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/translation_show_original_long_press"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Server URL -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:hint="@string/translation_server_url"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputServerUrl"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textUri" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Test Connection Button -->
-        <Button
-            android:id="@+id/buttonTestConnection"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/translation_test_connection"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Close Button -->
-        <Button
-            android:id="@+id/buttonClose"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/close" />
-
-    </LinearLayout>
-
+</LinearLayout>
