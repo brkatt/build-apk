@@ -58,7 +58,7 @@ abstract class BasePagerReaderFragment : BaseReaderFragment<FragmentReaderPagerB
 	 * Activity-scoped so the pager, the menu and the settings sheet all share one
 	 * translation state. An @HiltViewModel must never be field-injected.
 	 */
-	private val translationViewModel: TranslationViewModel by activityViewModels()
+	protected val translationViewModel: TranslationViewModel by activityViewModels()
 
 	private var pagerLifecycleDispatcher: PagerLifecycleDispatcher? = null
 
