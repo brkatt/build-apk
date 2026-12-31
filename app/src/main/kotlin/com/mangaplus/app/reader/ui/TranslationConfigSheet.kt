@@ -26,8 +26,7 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 	private var _binding: SheetTranslationConfigBinding? = null
 	private val binding get() = _binding!!
 	private lateinit var settings: AppSettings
-	private lateinit var translationViewModel: TranslationViewModel
-
+	
 	override fun onCreateView(
 		inflater: LayoutInflater,
 		container: ViewGroup?,
@@ -40,7 +39,7 @@ class TranslationConfigSheet : BottomSheetDialogFragment() {
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
 		settings = AppSettings(requireContext())
-		translationViewModel = (requireActivity() as ReaderActivity).translationViewModel
+		val translationViewModel: TranslationViewModel by viewModels(ReaderActivity::class.java)
 
 		setupViews()
 		loadSettings()
