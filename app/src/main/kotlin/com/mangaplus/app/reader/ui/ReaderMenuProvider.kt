@@ -33,18 +33,18 @@ class ReaderMenuProvider(
 	 * there is no way to discover it from the reader.
 	 */
 	private fun updateMenu(menu: Menu) {
-		val isEnabled = settings.isTranslationEnabled
+		val enabled = settings.isTranslationEnabled
 		menu.findItem(R.id.action_translation)?.isVisible = true
-		menu.findItem(R.id.action_translate_page)?.isEnabled = isEnabled
+		menu.findItem(R.id.action_translate_page)?.isEnabled = enabled
 		menu.findItem(R.id.action_auto_translate)?.apply {
-			isEnabled = isEnabled
+			isEnabled = enabled
 			isChecked = settings.translationAutoTranslate
 		}
 		menu.findItem(R.id.action_show_original)?.apply {
-			isEnabled = isEnabled
+			isEnabled = enabled
 			isChecked = settings.translationShowOriginalOnLongPress
 		}
-		menu.findItem(R.id.action_clear_translation)?.isEnabled = isEnabled
+		menu.findItem(R.id.action_clear_translation)?.isEnabled = enabled
 	}
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean {

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.Toast
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.activityViewModels
@@ -47,6 +48,9 @@ class TranslationConfigSheet :
 		inflater: LayoutInflater,
 		container: ViewGroup?,
 	): SheetTranslationConfigBinding = SheetTranslationConfigBinding.inflate(inflater, container, false)
+
+	/** The sheet keeps the insets it is given; no extra padding logic is required. */
+	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat = insets
 
 	override fun onViewBindingCreated(binding: SheetTranslationConfigBinding, savedInstanceState: Bundle?) {
 		super.onViewBindingCreated(binding, savedInstanceState)
