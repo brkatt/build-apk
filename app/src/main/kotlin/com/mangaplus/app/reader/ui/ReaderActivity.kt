@@ -20,6 +20,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.transition.Fade
@@ -104,8 +105,10 @@ class ReaderActivity :
     @Inject
     lateinit var scrollTimerFactory: ScrollTimer.Factory
 
-    @Inject
-    lateinit var translationViewModel: TranslationViewModel
+    // Use HiltViewModelFactory to provide TranslationViewModel with @Inject constructor
+    private val translationViewModel: TranslationViewModel by viewModels {
+        dagger.hilt.android.lifecycle.HiltViewModelFactory(this)
+    }
 
     @Inject
     lateinit var screenOrientationHelper: ScreenOrientationHelper
